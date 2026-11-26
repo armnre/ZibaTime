@@ -9,7 +9,7 @@ import { PwaInstallBubble, ServiceWorkerRegistrar } from "@/features/pwa/install
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://zibatime.ir"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://zibatime.com"),
   title: {
     default: "زیبا تایم | رزرو آنلاین نوبت سالن‌های زیبایی",
     template: "%s | زیبا تایم",

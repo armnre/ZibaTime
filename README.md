@@ -251,7 +251,7 @@ npm run test
 - `GET/POST /api/cron/appointment-reminders` — محافظت‌شده با `CRON_SECRET` (هدر `x-cron-secret` یا `Authorization: Bearer`)؛ هر ۵–۱۵ دقیقه صدا زده شود. یادآوری `REMINDER_HOURS` ساعت قبل، یک‌بار برای هر نوبت (`reminderSentAt`).
 
 ```bash
-curl -H "x-cron-secret: $CRON_SECRET" https://zibatime.ir/api/cron/appointment-reminders
+curl -H "x-cron-secret: $CRON_SECRET" https://zibatime.com/api/cron/appointment-reminders
 ```
 
 ### کوپن در جریان رزرو

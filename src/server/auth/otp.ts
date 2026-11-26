@@ -11,7 +11,7 @@ const RESEND_COOLDOWN_SECONDS = 60;
 
 function hashCode(phone: string, code: string) {
   return createHash("sha256")
-    .update(`${phone}:${code}:${process.env.AUTH_SECRET ?? "zibatime-dev-secret-change-me"}`)
+    .update(`${phone}:${code}:${authSecret()}`)
     .digest("hex");
 }
 
@@ -98,4 +98,12 @@ export async function verifyOtp(phone: string, code: string): Promise<VerifyOtpR
     .returning();
 
   return { ok: true, user: created, isNewUser: true };
+}
+
+function authSecret() {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set in production");
+  }
+  return secret ?? "zibatime-dev-secret-change-me";
 }

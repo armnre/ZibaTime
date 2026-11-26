@@ -84,7 +84,7 @@ async function main() {
   const insertedUsers = await db
     .insert(users)
     .values([
-      { fullName: "مدیر زیبا تایم", phone: "09120000000", email: "admin@zibatime.ir", role: "admin" },
+      { fullName: "مدیر زیبا تایم", phone: "09120000000", email: "admin@zibatime.com", role: "admin" },
       { fullName: "مهسا رضایی", phone: "09121110001", email: "mahsa@example.com", role: "business" },
       { fullName: "الهام کریمی", phone: "09121110002", email: "elham@example.com", role: "business" },
       { fullName: "زهرا موسوی", phone: "09121110003", email: "zahra@example.com", role: "business" },

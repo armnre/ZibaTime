@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
     imageSizes: [64, 80, 96, 128, 200, 256, 384],
     remotePatterns: [
       // reserved for a future CDN / business-uploaded media bucket
-      { protocol: "https", hostname: "cdn.zibatime.ir" },
+      { protocol: "https", hostname: "cdn.zibatime.com" },
     ],
   },
   async headers() {

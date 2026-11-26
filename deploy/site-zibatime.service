@@ -1,0 +1,25 @@
+[Unit]
+Description=Site zibatime (zibatime.com)
+After=network.target postgresql@14-main.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+WorkingDirectory=__BASE__/current
+EnvironmentFile=__BASE__/shared/.env
+ExecStart=__NODE__ __BASE__/current/node_modules/next/dist/bin/next start -H 127.0.0.1 -p __PORT__
+Restart=always
+RestartSec=5
+MemoryMax=1500M
+CPUQuota=300%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=__BASE__
+StandardOutput=append:__BASE__/logs/app.log
+StandardError=append:__BASE__/logs/error.log
+
+[Install]
+WantedBy=multi-user.target

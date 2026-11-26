@@ -9,7 +9,11 @@ import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/auth-constants";
 export { SESSION_COOKIE };
 
 function secret() {
-  return process.env.AUTH_SECRET ?? "zibatime-dev-secret-change-me";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET must be set in production");
+  }
+  return secret ?? "zibatime-dev-secret-change-me";
 }
 
 function base64url(input: Buffer | string) {

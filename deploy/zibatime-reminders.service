@@ -1,0 +1,7 @@
+[Unit]
+Description=ZibaTime appointment reminders
+[Service]
+Type=oneshot
+User=__USER__
+EnvironmentFile=__BASE__/shared/.env
+ExecStart=/bin/sh -c 'curl -fsS -m 60 -H "x-cron-secret: $CRON_SECRET" http://127.0.0.1:$PORT/api/cron/appointment-reminders'

@@ -99,7 +99,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <AppPromo
         showcaseSalon={salons[0]}
         categories={categories}
-        siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? "https://zibatime.ir"}
+        siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? "https://zibatime.com"}
       />
 
       <WhyUs stats={stats} />

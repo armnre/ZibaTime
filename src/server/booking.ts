@@ -304,7 +304,7 @@ export function buildIcs(detail: AppointmentDetail): string {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:booking-${detail.appointment.id}@zibatime.ir`,
+    `UID:booking-${detail.appointment.id}@zibatime.com`,
     `DTSTAMP:${format(new Date())}`,
     `DTSTART:${format(detail.appointment.startsAt)}`,
     `DTEND:${format(detail.appointment.endsAt)}`,

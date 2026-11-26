@@ -1,0 +1,7 @@
+[Unit]
+Description=ZibaTime nightly backup (database + uploads)
+[Service]
+Type=oneshot
+User=__USER__
+EnvironmentFile=__BASE__/shared/.env
+ExecStart=/bin/sh -c 'd=$(date +%%F); pg_dump "$DATABASE_URL" | gzip > __BASE__/backups/db-$d.sql.gz && tar czf __BASE__/backups/uploads-$d.tgz -C __BASE__/shared uploads && find __BASE__/backups -mtime +14 -delete'

@@ -27,7 +27,7 @@ function tooManyRequests(key: string, limit: number, windowMs: number) {
   return false;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   const rule = SENSITIVE_API.find((item) => item.pattern.test(pathname));
