@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/* -------------------------------------------------------------------------- */
+/*                        Self hosted Persian typography                      */
+/* -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "IRANSans";
+  src: local("IRANSans"), local("IRANSansWeb"), url("/fonts/Vazirmatn-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: local("IRANSans"), local("IRANSansWeb"), url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: local("IRANSans"), local("IRANSansWeb"), url("/fonts/Vazirmatn-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IRANSans";
+  src: local("IRANSans"), local("IRANSansWeb"), url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BeautyScript";
+  src: url("/fonts/dancing-script-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* -------------------------------------------------------------------------- */
+/*         Design tokens extracted from System_Design.png (brand book)         */
+/* -------------------------------------------------------------------------- */
+
+@theme {
+  --color-primary: #d63384;
+  --color-primary-hover: #bd2a73;
+  --color-primary-active: #a32362;
+  --color-secondary: #fbc8d8;
+  --color-secondary-soft: #fde4ec;
+  --color-accent: #984d6e;
+  --color-ink: #1f1f1f;
+  --color-muted: #6b6b6b;
+  --color-cream: #fff7fa;
+  --color-line: #f1dbe4;
+  --color-success: #2f9e6b;
+  --color-success-soft: #e4f6ed;
+  --color-warning: #d98324;
+  --color-warning-soft: #fdf1e2;
+  --color-info: #2f7fbf;
+  --color-info-soft: #e6f1fa;
+  --color-danger: #d64545;
+  --color-danger-soft: #fbe6e6;
+
+  --font-sans: "IRANSans", "Vazirmatn", Tahoma, system-ui, sans-serif;
+  --font-script: "BeautyScript", "Segoe Script", cursive;
+
+  --shadow-card: 0 10px 30px -18px rgba(152, 77, 110, 0.45);
+  --shadow-soft: 0 18px 40px -24px rgba(214, 51, 132, 0.35);
+  --radius-bt: 16px;
+}
+
+:root {
+  --bt-primary: #d63384;
+  --bt-secondary: #fbc8d8;
+  --bt-accent: #984d6e;
+  --bt-text: #1f1f1f;
+  --bt-gray: #6b6b6b;
+  --bt-bg: #fff7fa;
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #ffffff;
+  color: var(--bt-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bt-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                              Shared utilities                              */
+/* -------------------------------------------------------------------------- */
+
+@utility container-bt {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility text-balance-fa {
+  text-wrap: balance;
+}
+
+@utility story-ring {
+  background: conic-gradient(from 210deg, #d63384, #fbc8d8, #984d6e, #d63384);
+}
+
+.bt-shimmer {
+  background: linear-gradient(90deg, #fdeef4 25%, #fbe0ea 37%, #fdeef4 63%);
+  background-size: 400% 100%;
+  animation: bt-shimmer 1.4s ease infinite;
+}
+
+@keyframes bt-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@keyframes bt-story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bt-fade-up {
+  animation: bt-fade-up 0.5s ease both;
+}

@@ -1,0 +1,416 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import {
+  Bell,
+  BellRing,
+  CalendarClock,
+  LifeBuoy,
+  CreditCard,
+  Heart,
+  Phone,
+  Store,
+  UserRound,
+  Wallet,
+} from "lucide-react";
+
+import { db } from "@/db";
+import { appointments, favorites, follows, payments, reviews, salons, supportTickets } from "@/db/schema";
+import { Badge } from "@/components/ui/badge";
+import { RatingStars } from "@/components/ui/rating";
+import { NotificationsList } from "@/features/account/notifications-list";
+import { ReviewForm } from "@/features/account/review-form";
+import { ProfileForm } from "@/features/auth/profile-form";
+import { CancelBookingButton } from "@/features/booking/cancel-button";
+import { TicketMessages } from "@/features/admin/ticket-thread";
+import { SupportTicketForm } from "@/features/support/ticket-form";
+import { getTicketThread } from "@/server/admin-service";
+import { getCurrentUser } from "@/server/auth/session";
+import { listCustomerAppointments, refundEligibility } from "@/server/booking";
+import { listNotifications } from "@/server/notifications";
+import { cn, formatJalali, formatToman, toFa } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "حساب کاربری",
+  robots: { index: false, follow: false },
+};
+
+const TABS = [
+  { key: "appointments", label: "نوبت‌های من", icon: CalendarClock },
+  { key: "favorites", label: "علاقه‌مندی‌ها", icon: Heart },
+  { key: "payments", label: "پرداخت‌ها", icon: CreditCard },
+  { key: "notifications", label: "اعلان‌ها", icon: Bell },
+  { key: "profile", label: "پروفایل", icon: UserRound },
+  { key: "support", label: "پشتیبانی", icon: LifeBuoy },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+const STATUS: Record<string, { label: string; tone: "success" | "warning" | "danger" | "info" | "primary" }> = {
+  pending: { label: "در انتظار پرداخت", tone: "warning" },
+  confirmed: { label: "تأیید شده", tone: "success" },
+  checked_in: { label: "حاضر در سالن", tone: "info" },
+  completed: { label: "انجام شده", tone: "primary" },
+  cancelled: { label: "لغو شده", tone: "danger" },
+  no_show: { label: "عدم مراجعه", tone: "danger" },
+};
+
+const PAYMENT_STATUS: Record<string, { label: string; tone: "success" | "warning" | "danger" | "info" }> = {
+  unpaid: { label: "پرداخت نشده", tone: "warning" },
+  deposit_paid: { label: "بیعانه پرداخت شد", tone: "success" },
+  paid: { label: "پرداخت کامل", tone: "success" },
+  refunded: { label: "بازگشت وجه", tone: "info" },
+  failed: { label: "ناموفق", tone: "danger" },
+};
+
+const timeOf = (date: Date) =>
+  toFa(`${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`);
+
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/auth/login?next=%2Faccount");
+  const params = await searchParams;
+  const tab: TabKey = (TABS.find((item) => item.key === params.tab)?.key ?? "appointments") as TabKey;
+
+  const [rows, favoriteRows, followRows, paymentRows, notificationRows, ticketRows] = await Promise.all([
+    listCustomerAppointments(user.id),
+    db.select({ salon: salons }).from(favorites).innerJoin(salons, eq(favorites.salonId, salons.id)).where(eq(favorites.userId, user.id)).orderBy(desc(favorites.createdAt)),
+    db.select({ salon: salons }).from(follows).innerJoin(salons, eq(follows.salonId, salons.id)).where(eq(follows.userId, user.id)).orderBy(desc(follows.createdAt)),
+    db
+      .select({ payment: payments, appointmentId: appointments.id, salonName: salons.name })
+      .from(payments)
+      .leftJoin(appointments, eq(payments.appointmentId, appointments.id))
+      .leftJoin(salons, eq(appointments.salonId, salons.id))
+      .where(eq(payments.userId, user.id))
+      .orderBy(desc(payments.createdAt))
+      .limit(100),
+    listNotifications(user.id, 60),
+    db.select().from(supportTickets).where(eq(supportTickets.userId, user.id)).orderBy(desc(supportTickets.lastMessageAt)).limit(30),
+  ]);
+
+  const ticketThreads = await Promise.all(ticketRows.map((ticket) => getTicketThread(ticket.id)));
+
+  const completedIds = rows.filter((row) => row.appointment.status === "completed").map((row) => row.appointment.id);
+  const reviewedIds = new Set(
+    completedIds.length
+      ? (
+          await db
+            .select({ appointmentId: reviews.appointmentId })
+            .from(reviews)
+            .where(and(eq(reviews.userId, user.id), inArray(reviews.appointmentId, completedIds)))
+        ).map((row) => row.appointmentId)
+      : [],
+  );
+
+  const now = new Date();
+  const upcoming = rows.filter((row) => row.appointment.startsAt > now && !["cancelled", "completed"].includes(row.appointment.status));
+  const history = rows.filter((row) => !upcoming.includes(row));
+  const unread = notificationRows.filter((item) => !item.isRead).length;
+
+  return (
+    <div className="bg-cream py-8">
+      <div className="container-bt grid gap-5 lg:grid-cols-12">
+        <aside className="lg:col-span-3">
+          <div className="rounded-3xl border border-line bg-white p-5 lg:sticky lg:top-20">
+            <div className="flex items-center gap-3">
+              <span className="relative flex size-14 items-center justify-center overflow-hidden rounded-full bg-secondary-soft text-lg font-bold text-primary">
+                {user.avatarUrl ? <Image src={user.avatarUrl} alt={user.fullName} fill sizes="56px" className="object-cover" /> : user.fullName.slice(0, 1)}
+              </span>
+              <div>
+                <p className="text-[14px] font-bold text-ink">{user.fullName}</p>
+                <p className="flex items-center gap-1 text-[11px] text-muted">
+                  <Phone className="size-3 text-primary" aria-hidden />
+                  {toFa(user.phone)}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              {[
+                { value: rows.length, label: "نوبت" },
+                { value: upcoming.length, label: "پیش‌رو" },
+                { value: favoriteRows.length, label: "ذخیره" },
+              ].map((item) => (
+                <div key={item.label} className="rounded-2xl bg-cream p-2">
+                  <p className="text-base font-bold text-primary">{toFa(item.value)}</p>
+                  <p className="text-[10px] text-muted">{item.label}</p>
+                </div>
+              ))}
+            </div>
+
+            <nav className="mt-4 flex gap-1 overflow-x-auto no-scrollbar lg:flex-col" aria-label="بخش‌های حساب">
+              {TABS.map((item) => (
+                <Link
+                  key={item.key}
+                  href={`/account?tab=${item.key}`}
+                  aria-current={tab === item.key ? "page" : undefined}
+                  className={cn(
+                    "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] transition-colors",
+                    tab === item.key ? "bg-primary text-white" : "text-ink hover:bg-secondary-soft hover:text-primary",
+                  )}
+                >
+                  <item.icon className="size-4" aria-hidden />
+                  {item.label}
+                  {item.key === "notifications" && unread > 0 ? (
+                    <span className={cn("mr-auto rounded-full px-1.5 text-[10px]", tab === item.key ? "bg-white text-primary" : "bg-primary text-white")}>{toFa(unread)}</span>
+                  ) : null}
+                </Link>
+              ))}
+              {user.role === "business" || user.role === "admin" ? (
+                <Link href="/business/dashboard" className="flex shrink-0 items-center gap-2 rounded-xl border border-secondary px-3 py-2.5 text-[13px] text-primary hover:bg-secondary-soft">
+                  <Store className="size-4" aria-hidden />
+                  پنل کسب‌وکار
+                </Link>
+              ) : null}
+            </nav>
+          </div>
+        </aside>
+
+        <section className="space-y-5 lg:col-span-9">
+          {tab === "appointments" ? (
+            <>
+              <Panel title="نوبت‌های پیش‌رو" icon={<CalendarClock className="size-4" aria-hidden />}>
+                {upcoming.length === 0 ? (
+                  <Empty text="نوبت پیش‌رویی ندارید." action={{ href: "/search", label: "رزرو نوبت جدید" }} />
+                ) : (
+                  <ul className="space-y-3">
+                    {upcoming.map((row) => (
+                      <AppointmentRow key={row.appointment.id} row={row} canCancel />
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+              <Panel title="تاریخچه نوبت‌ها" icon={<CalendarClock className="size-4" aria-hidden />}>
+                {history.length === 0 ? (
+                  <Empty text="هنوز نوبتی انجام نشده است." />
+                ) : (
+                  <ul className="space-y-3">
+                    {history.map((row) => (
+                      <AppointmentRow
+                        key={row.appointment.id}
+                        row={row}
+                        reviewable={row.appointment.status === "completed" && !reviewedIds.has(row.appointment.id)}
+                        reviewed={reviewedIds.has(row.appointment.id)}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            </>
+          ) : null}
+
+          {tab === "favorites" ? (
+            <>
+              <Panel title="سالن‌های ذخیره‌شده" icon={<Heart className="size-4" aria-hidden />}>
+                <SalonGrid items={favoriteRows.map((row) => row.salon)} emptyText="هنوز سالنی را ذخیره نکرده‌اید." />
+              </Panel>
+              <Panel title="سالن‌هایی که دنبال می‌کنید" icon={<BellRing className="size-4" aria-hidden />}>
+                <SalonGrid items={followRows.map((row) => row.salon)} emptyText="با دنبال‌کردن سالن، استوری‌ها و تخفیف‌های جدید آن را زودتر می‌بینید." />
+              </Panel>
+            </>
+          ) : null}
+
+          {tab === "payments" ? (
+            <Panel title="تاریخچه پرداخت‌ها" icon={<Wallet className="size-4" aria-hidden />}>
+              {paymentRows.length === 0 ? (
+                <Empty text="هنوز پرداختی ثبت نشده است." />
+              ) : (
+                <ul className="divide-y divide-line/70 overflow-hidden rounded-2xl border border-line text-[12px]">
+                  {paymentRows.map(({ payment, appointmentId, salonName }) => {
+                    const status = PAYMENT_STATUS[payment.status] ?? PAYMENT_STATUS.unpaid;
+                    return (
+                      <li key={payment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                        <div>
+                          <p className="font-medium text-ink">{salonName ?? "زیبا تایم"}</p>
+                          <p className="text-[11px] text-muted">
+                            {formatJalali(payment.createdAt)} · {payment.gateway} {payment.refId ? `· ${toFa(payment.refId)}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className={cn("font-medium", payment.amount < 0 ? "text-info" : "text-ink")}>
+                            {payment.amount < 0 ? "+" : ""}
+                            {formatToman(Math.abs(payment.amount))}
+                          </span>
+                          <Badge tone={status.tone}>{status.label}</Badge>
+                          {appointmentId ? (
+                            <Link href={`/booking/${appointmentId}/confirmation`} className="text-primary hover:underline">
+                              رسید
+                            </Link>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </Panel>
+          ) : null}
+
+          {tab === "notifications" ? (
+            <Panel title="اعلان‌ها" icon={<Bell className="size-4" aria-hidden />}>
+              <NotificationsList
+                initial={notificationRows.map((item) => ({
+                  id: item.id,
+                  title: item.title,
+                  body: item.body,
+                  href: item.href,
+                  isRead: item.isRead,
+                  type: item.type,
+                  createdAt: item.createdAt.toISOString(),
+                }))}
+              />
+            </Panel>
+          ) : null}
+
+          {tab === "support" ? (
+            <Panel title="پشتیبانی و شکایات" icon={<LifeBuoy className="size-4" aria-hidden />}>
+              <p className="mb-4 text-[12px] text-muted">مشکل خود را مطرح کنید؛ پاسخ کارشناسان زیبا تایم همین‌جا نمایش داده می‌شود.</p>
+              <div className="mb-4">
+                <SupportTicketForm compact />
+              </div>
+              {ticketThreads.filter(Boolean).length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-secondary bg-cream p-6 text-center text-[12px] text-muted">
+                  هنوز تیکتی ثبت نکرده‌اید.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {ticketThreads.filter(Boolean).map((thread) => (
+                    <li key={thread!.ticket.id} className="rounded-2xl border border-line p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[13px] font-medium text-ink">{thread!.ticket.title}</p>
+                        <Badge tone={thread!.ticket.status === "resolved" ? "success" : thread!.ticket.status === "in_progress" ? "info" : "warning"}>
+                          {thread!.ticket.status === "resolved" ? "حل شد" : thread!.ticket.status === "in_progress" ? "در حال بررسی" : "باز"}
+                        </Badge>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-muted">{formatJalali(thread!.ticket.createdAt)}</p>
+                      <div className="mt-3">
+                        <TicketMessages
+                          messages={thread!.messages.map((message) => ({
+                            id: message.message.id,
+                            body: message.message.body,
+                            isAdmin: message.message.isAdmin,
+                            createdAt: message.message.createdAt.toISOString(),
+                            senderName: message.senderName,
+                          }))}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          ) : null}
+
+          {tab === "profile" ? (
+            <Panel title="ویرایش پروفایل" icon={<UserRound className="size-4" aria-hidden />}>
+              <div className="max-w-md">
+                <ProfileForm initial={{ fullName: user.fullName, email: user.email, avatarUrl: user.avatarUrl }} compact submitLabel="ذخیره تغییرات" />
+                <p className="mt-4 text-[11px] leading-6 text-muted">
+                  شماره موبایل {toFa(user.phone)} شناسه ورود شماست و قابل تغییر نیست.
+                </p>
+              </div>
+            </Panel>
+          ) : null}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Panel({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="rounded-3xl border border-line bg-white p-6">
+      <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-ink">
+        <span className="flex size-8 items-center justify-center rounded-full bg-secondary-soft text-primary">{icon}</span>
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Empty({ text, action }: { text: string; action?: { href: string; label: string } }) {
+  return (
+    <p className="rounded-2xl border border-dashed border-secondary bg-cream p-6 text-center text-[12px] text-muted">
+      {text}{" "}
+      {action ? (
+        <Link href={action.href} className="text-primary hover:underline">
+          {action.label}
+        </Link>
+      ) : null}
+    </p>
+  );
+}
+
+function SalonGrid({ items, emptyText }: { items: (typeof salons.$inferSelect)[]; emptyText: string }) {
+  if (items.length === 0) return <Empty text={emptyText} action={{ href: "/search", label: "جست‌وجوی سالن‌ها" }} />;
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {items.map((salon) => (
+        <li key={salon.id}>
+          <Link href={`/${salon.slug}`} className="flex items-center gap-3 rounded-2xl border border-line p-3 transition-colors hover:border-primary">
+            <span className="relative size-14 shrink-0 overflow-hidden rounded-xl">
+              <Image src={salon.coverImage} alt={salon.name} fill sizes="56px" className="object-cover" />
+            </span>
+            <span className="flex-1">
+              <span className="block text-[13px] font-medium text-ink">{salon.name}</span>
+              <span className="text-[11px] text-muted">{salon.city}، {salon.district}</span>
+              <RatingStars value={salon.rating} count={salon.reviewCount} />
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AppointmentRow({
+  row,
+  canCancel = false,
+  reviewable = false,
+  reviewed = false,
+}: {
+  row: Awaited<ReturnType<typeof listCustomerAppointments>>[number];
+  canCancel?: boolean;
+  reviewable?: boolean;
+  reviewed?: boolean;
+}) {
+  const status = STATUS[row.appointment.status] ?? STATUS.pending;
+  const refund = refundEligibility(row.appointment);
+  return (
+    <li className="rounded-2xl border border-line p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Link href={`/${row.salonSlug}`} className="text-[13px] font-medium text-ink hover:text-primary">
+            {row.salonName}
+          </Link>
+          <p className="mt-0.5 text-[11px] text-muted">
+            {row.serviceName} · {row.staffName ?? "متخصص"} · {formatJalali(row.appointment.startsAt)} ساعت {timeOf(row.appointment.startsAt)}
+          </p>
+        </div>
+        <Badge tone={status.tone}>{status.label}</Badge>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+        <span className="flex items-center gap-1">
+          <Wallet className="size-3.5 text-primary" aria-hidden />
+          {formatToman(row.appointment.totalPrice - row.appointment.discountAmount)}
+          {row.appointment.discountAmount > 0 ? ` (با ${formatToman(row.appointment.discountAmount)} تخفیف)` : ""}
+        </span>
+        <Link href={`/booking/${row.appointment.id}/confirmation`} className="text-primary hover:underline">
+          جزئیات و QR
+        </Link>
+        {canCancel ? <CancelBookingButton appointmentId={row.appointment.id} refundable={refund.refundable} refundAmount={refund.refundAmount} compact /> : null}
+        {reviewable ? <ReviewForm appointmentId={row.appointment.id} salonName={row.salonName} /> : null}
+        {reviewed ? <span className="text-success">نظر شما ثبت شده ✓</span> : null}
+      </div>
+    </li>
+  );
+}
