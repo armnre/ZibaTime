@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   return (
-    <div className="bg-cream py-6">
+    <div className="bg-cream py-4 lg:py-6">
       <div className="container-bt grid gap-5 lg:grid-cols-12">
         <div className="lg:col-span-3">
           <AdminNav adminName={context.user.fullName} />

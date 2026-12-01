@@ -8,6 +8,7 @@ type LogoProps = {
   tagline?: boolean;
 };
 
+/** ZibaTime mark: a lotus blooming above a time arc, on a rose-to-plum tile. */
 export function LotusMark({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg
@@ -17,88 +18,49 @@ export function LotusMark({ size = 40, className }: { size?: number; className?:
       fill="none"
       role="img"
       aria-label="زیبا تایم"
-      className={className}
+      className={cn("shrink-0 drop-shadow-[0_6px_14px_rgba(214,51,132,0.35)]", className)}
     >
       <defs>
-        <linearGradient id="btPetalDark" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#9C2D63" />
-          <stop offset="100%" stopColor="#D63384" />
+        <linearGradient id="btg" x1="12" y1="6" x2="88" y2="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#F0559D" />
+          <stop offset=".55" stopColor="#D63384" />
+          <stop offset="1" stopColor="#7E2E5C" />
         </linearGradient>
-        <linearGradient id="btPetalLight" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F58FB8" />
-          <stop offset="100%" stopColor="#D63384" />
-        </linearGradient>
-        <linearGradient id="btPetalSoft" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0%" stopColor="#EE7FAC" />
-          <stop offset="100%" stopColor="#B93A78" />
-        </linearGradient>
+        <radialGradient id="bth" cx="30" cy="18" r="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff" stopOpacity=".35" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
       </defs>
-
-      {/* outer left petal */}
-      <path
-        d="M12 46c14-9 30-6 39 6-9 13-26 19-39 12-6-3-6-14 0-18z"
-        fill="url(#btPetalLight)"
-        transform="rotate(-12 34 55)"
-      />
-      {/* outer right petal */}
-      <path
-        d="M88 46c-14-9-30-6-39 6 9 13 26 19 39 12 6-3 6-14 0-18z"
-        fill="url(#btPetalLight)"
-        transform="rotate(12 66 55)"
-      />
-      {/* center tall petal */}
-      <path
-        d="M50 8c11 12 17 25 15 38-1 9-7 15-15 20-8-5-14-11-15-20-2-13 4-26 15-38z"
-        fill="url(#btPetalDark)"
-      />
-      {/* inner face-shaped petal (silhouette) */}
-      <path
-        d="M56 24c8 10 11 21 8 31-3 9-11 14-20 17 3-11 6-19 6-27 0-8-2-14 6-21z"
-        fill="#ffffff"
-      />
-      <path
-        d="M57 28c6 9 8 19 5 27-2 7-8 12-15 15 2-9 5-16 5-23 0-7-1-13 5-19z"
-        fill="url(#btPetalSoft)"
-      />
-      {/* bottom sweeping petal */}
-      <path
-        d="M50 70c12-8 26-9 34-3 7 5 5 15-3 19-13 6-26 1-31-9-1-3-1-5 0-7z"
-        fill="url(#btPetalSoft)"
-      />
-      <path
-        d="M50 70c-9 8-11 18-6 24 4-5 7-11 9-16 0-3 0-6-3-8z"
-        fill="url(#btPetalDark)"
-      />
+      <rect width="100" height="100" rx="28" fill="url(#btg)" />
+      <rect width="100" height="100" rx="28" fill="url(#bth)" />
+      <g transform="translate(50 52) scale(.74) translate(-50 -44)">
+      <path d="M50 14C61 25 64.5 39 50 57 35.5 39 39 25 50 14Z" fill="#fff" />
+      <path d="M50 57C39 52 26 48 19.5 34.5 33 31.5 45.5 40 50 57Z" fill="#fff" fillOpacity=".8" />
+      <path d="M50 57C61 52 74 48 80.5 34.5 67 31.5 54.5 40 50 57Z" fill="#fff" fillOpacity=".8" />
+      <path d="M30 66C40 71 60 71 70 66" stroke="#fff" strokeOpacity=".8" strokeWidth="3.4" strokeLinecap="round" fill="none" />
+      </g>
+      <path d="M72.4 27.6A31.7 31.7 0 1 1 27.6 27.6" stroke="#fff" strokeOpacity=".55" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <circle cx="72.4" cy="27.6" r="3.4" fill="#FFD7E7" />
     </svg>
   );
 }
 
 export function Logo({ className, size = 40, withText = true, tone = "dark", tagline }: LogoProps) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      <LotusMark size={size} />
       {withText ? (
-        <span className="flex flex-col items-start leading-tight">
-          <span
-            className={cn(
-              "text-lg font-bold tracking-tight",
-              tone === "dark" ? "text-ink" : "text-white",
-            )}
-          >
-            زیبا تایم
+        <span className="flex flex-col items-start leading-none">
+          <span className={cn("text-[19px] font-extrabold tracking-tight", tone === "dark" ? "text-ink" : "text-white")}>
+            زیبا<span className={tone === "dark" ? "text-primary" : "text-secondary"}> تایم</span>
           </span>
           {tagline ? (
-            <span
-              className={cn(
-                "text-[10px]",
-                tone === "dark" ? "text-muted" : "text-white/70",
-              )}
-            >
+            <span className={cn("mt-1 text-[10px] font-medium", tone === "dark" ? "text-muted" : "text-white/70")}>
               زیبایی، همین حالا نوبت بگیر
             </span>
           ) : null}
         </span>
       ) : null}
-      <LotusMark size={size} />
     </span>
   );
 }

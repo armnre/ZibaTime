@@ -116,65 +116,79 @@ export default async function AccountPage({
   const unread = notificationRows.filter((item) => !item.isRead).length;
 
   return (
-    <div className="bg-cream py-8">
-      <div className="container-bt grid gap-5 lg:grid-cols-12">
-        <aside className="lg:col-span-3">
-          <div className="rounded-3xl border border-line bg-white p-5 lg:sticky lg:top-20">
-            <div className="flex items-center gap-3">
-              <span className="relative flex size-14 items-center justify-center overflow-hidden rounded-full bg-secondary-soft text-lg font-bold text-primary">
-                {user.avatarUrl ? <Image src={user.avatarUrl} alt={user.fullName} fill sizes="56px" className="object-cover" /> : user.fullName.slice(0, 1)}
-              </span>
-              <div>
-                <p className="text-[14px] font-bold text-ink">{user.fullName}</p>
-                <p className="flex items-center gap-1 text-[11px] text-muted">
-                  <Phone className="size-3 text-primary" aria-hidden />
-                  {toFa(user.phone)}
-                </p>
+    <div className="bg-cream pb-6 lg:py-8">
+      <div className="container-bt grid gap-4 lg:grid-cols-12 lg:gap-5">
+        <aside className="-mx-4 sm:-mx-6 lg:col-span-3 lg:mx-0">
+          <div className="lg:sticky lg:top-20 lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-5">
+            <div className="bg-gradient-to-b from-secondary-soft to-cream px-4 pb-4 pt-5 sm:px-6 lg:bg-none lg:p-0">
+              <div className="flex items-center gap-3">
+                <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-lg font-bold text-primary ring-4 ring-white/70 lg:bg-secondary-soft lg:ring-0">
+                  {user.avatarUrl ? <Image src={user.avatarUrl} alt={user.fullName} fill sizes="56px" className="object-cover" /> : user.fullName.slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-bold text-ink">{user.fullName}</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-[12px] text-muted" dir="ltr">
+                    <Phone className="size-3 text-primary" aria-hidden />
+                    {toFa(user.phone)}
+                  </p>
+                </div>
+                <Link
+                  href="/account?tab=profile"
+                  className="rounded-full bg-white px-3 py-1.5 text-[11.5px] font-medium text-primary shadow-sm lg:hidden"
+                >
+                  ویرایش
+                </Link>
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[
+                  { value: rows.length, label: "کل نوبت‌ها" },
+                  { value: upcoming.length, label: "پیش‌رو" },
+                  { value: favoriteRows.length, label: "ذخیره‌شده" },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-2xl bg-white/80 px-2 py-2.5 shadow-[0_6px_18px_-14px_rgba(152,77,110,0.6)] lg:bg-cream lg:shadow-none">
+                    <p className="text-lg font-extrabold leading-none text-primary">{toFa(item.value)}</p>
+                    <p className="mt-1 text-[10.5px] text-muted">{item.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              {[
-                { value: rows.length, label: "نوبت" },
-                { value: upcoming.length, label: "پیش‌رو" },
-                { value: favoriteRows.length, label: "ذخیره" },
-              ].map((item) => (
-                <div key={item.label} className="rounded-2xl bg-cream p-2">
-                  <p className="text-base font-bold text-primary">{toFa(item.value)}</p>
-                  <p className="text-[10px] text-muted">{item.label}</p>
-                </div>
-              ))}
-            </div>
-
-            <nav className="mt-4 flex gap-1 overflow-x-auto no-scrollbar lg:flex-col" aria-label="بخش‌های حساب">
+            <nav
+              className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-30 flex gap-1.5 overflow-x-auto border-b border-line/70 bg-cream/95 px-4 py-2.5 backdrop-blur-xl no-scrollbar sm:px-6 lg:static lg:mt-4 lg:flex-col lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0"
+              aria-label="بخش‌های حساب"
+            >
               {TABS.map((item) => (
                 <Link
                   key={item.key}
                   href={`/account?tab=${item.key}`}
+                  scroll={false}
                   aria-current={tab === item.key ? "page" : undefined}
                   className={cn(
-                    "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] transition-colors",
-                    tab === item.key ? "bg-primary text-white" : "text-ink hover:bg-secondary-soft hover:text-primary",
+                    "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[12.5px] transition-colors lg:gap-2 lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-[13px]",
+                    tab === item.key
+                      ? "bg-primary text-white shadow-[0_8px_20px_-12px_rgba(214,51,132,0.9)]"
+                      : "bg-white text-ink hover:bg-secondary-soft hover:text-primary lg:bg-transparent",
                   )}
                 >
                   <item.icon className="size-4" aria-hidden />
                   {item.label}
                   {item.key === "notifications" && unread > 0 ? (
-                    <span className={cn("mr-auto rounded-full px-1.5 text-[10px]", tab === item.key ? "bg-white text-primary" : "bg-primary text-white")}>{toFa(unread)}</span>
+                    <span className={cn("rounded-full px-1.5 text-[10px] lg:mr-auto", tab === item.key ? "bg-white text-primary" : "bg-primary text-white")}>{toFa(unread)}</span>
                   ) : null}
                 </Link>
               ))}
               {user.role === "business" || user.role === "admin" ? (
-                <Link href="/business/dashboard" className="flex shrink-0 items-center gap-2 rounded-xl border border-secondary px-3 py-2.5 text-[13px] text-primary hover:bg-secondary-soft">
+                <Link href={user.role === "admin" ? "/admin" : "/business/dashboard"} className="flex shrink-0 items-center gap-1.5 rounded-full border border-secondary bg-white px-3.5 py-2 text-[12.5px] text-primary hover:bg-secondary-soft lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-[13px]">
                   <Store className="size-4" aria-hidden />
-                  پنل کسب‌وکار
+                  {user.role === "admin" ? "پنل مدیریت" : "پنل کسب‌وکار"}
                 </Link>
               ) : null}
             </nav>
           </div>
         </aside>
 
-        <section className="space-y-5 lg:col-span-9">
+        <section className="space-y-4 lg:col-span-9 lg:space-y-5">
           {tab === "appointments" ? (
             <>
               <Panel title="نوبت‌های پیش‌رو" icon={<CalendarClock className="size-4" aria-hidden />}>
@@ -327,8 +341,8 @@ export default async function AccountPage({
 
 function Panel({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-6">
-      <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-ink">
+    <section className="rounded-3xl border border-line bg-white p-4 shadow-[0_12px_30px_-26px_rgba(152,77,110,0.7)] sm:p-6">
+      <h2 className="mb-4 flex items-center gap-2 text-[15px] font-bold text-ink sm:text-base">
         <span className="flex size-8 items-center justify-center rounded-full bg-secondary-soft text-primary">{icon}</span>
         {title}
       </h2>
@@ -339,14 +353,14 @@ function Panel({ title, icon, children }: { title: string; icon: React.ReactNode
 
 function Empty({ text, action }: { text: string; action?: { href: string; label: string } }) {
   return (
-    <p className="rounded-2xl border border-dashed border-secondary bg-cream p-6 text-center text-[12px] text-muted">
-      {text}{" "}
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-secondary bg-cream px-4 py-8 text-center">
+      <p className="text-[12.5px] leading-6 text-muted">{text}</p>
       {action ? (
-        <Link href={action.href} className="text-primary hover:underline">
+        <Link href={action.href} className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-[12.5px] font-medium text-white">
           {action.label}
         </Link>
       ) : null}
-    </p>
+    </div>
   );
 }
 
@@ -386,25 +400,29 @@ function AppointmentRow({
   const status = STATUS[row.appointment.status] ?? STATUS.pending;
   const refund = refundEligibility(row.appointment);
   return (
-    <li className="rounded-2xl border border-line p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <Link href={`/${row.salonSlug}`} className="text-[13px] font-medium text-ink hover:text-primary">
+    <li className="rounded-2xl border border-line p-3.5 sm:p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link href={`/${row.salonSlug}`} className="block truncate text-[14px] font-bold text-ink hover:text-primary">
             {row.salonName}
           </Link>
-          <p className="mt-0.5 text-[11px] text-muted">
-            {row.serviceName} · {row.staffName ?? "متخصص"} · {formatJalali(row.appointment.startsAt)} ساعت {timeOf(row.appointment.startsAt)}
+          <p className="mt-1 text-[12px] text-ink/80">
+            {row.serviceName} · {row.staffName ?? "متخصص"}
+          </p>
+          <p className="mt-1 flex items-center gap-1 text-[11.5px] text-muted">
+            <CalendarClock className="size-3.5 text-primary" aria-hidden />
+            {formatJalali(row.appointment.startsAt)} · ساعت {timeOf(row.appointment.startsAt)}
           </p>
         </div>
-        <Badge tone={status.tone}>{status.label}</Badge>
+        <span className="shrink-0"><Badge tone={status.tone}>{status.label}</Badge></span>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-muted">
-        <span className="flex items-center gap-1">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/70 pt-3 text-[11.5px] text-muted">
+        <span className="flex items-center gap-1 font-medium text-ink">
           <Wallet className="size-3.5 text-primary" aria-hidden />
           {formatToman(row.appointment.totalPrice - row.appointment.discountAmount)}
           {row.appointment.discountAmount > 0 ? ` (با ${formatToman(row.appointment.discountAmount)} تخفیف)` : ""}
         </span>
-        <Link href={`/booking/${row.appointment.id}/confirmation`} className="text-primary hover:underline">
+        <Link href={`/booking/${row.appointment.id}/confirmation`} className="ms-auto inline-flex h-8 items-center rounded-full bg-secondary-soft px-3 font-medium text-primary">
           جزئیات و QR
         </Link>
         {canCancel ? <CancelBookingButton appointmentId={row.appointment.id} refundable={refund.refundable} refundAmount={refund.refundAmount} compact /> : null}

@@ -33,7 +33,7 @@ export default async function BusinessLayout({ children }: { children: ReactNode
   }
 
   return (
-    <div className="bg-cream py-6">
+    <div className="bg-cream py-4 lg:py-6">
       <div className="container-bt grid gap-5 lg:grid-cols-12">
         <BusinessNav
           salon={{ id: context.salon.id, name: context.salon.name, slug: context.salon.slug, coverImage: context.salon.coverImage }}

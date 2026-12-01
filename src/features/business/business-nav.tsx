@@ -76,7 +76,7 @@ export function BusinessNav({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] transition-colors",
+                  "flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-[12.5px] transition-colors lg:rounded-xl lg:px-3 lg:py-2.5 lg:text-[13px]",
                   active ? "bg-primary text-white" : "text-ink hover:bg-secondary-soft hover:text-primary",
                 )}
               >

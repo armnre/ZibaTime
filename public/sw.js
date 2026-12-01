@@ -7,7 +7,7 @@
  *  - API mutations & auth/payments        : never cached
  */
 
-const VERSION = "bt-v4";
+const VERSION = "bt-v5";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const API_CACHE = `${VERSION}-api`;
@@ -18,6 +18,7 @@ const PRECACHE = [
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
+  "/logo-mark.svg",
   "/fonts/Vazirmatn-Regular.woff2",
   "/fonts/Vazirmatn-Bold.woff2",
 ];
@@ -33,8 +34,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting()),
+      .then((cache) => cache.addAll(PRECACHE)),
+    // the page shows an "update" button and sends SKIP_WAITING when the user taps it
   );
 });
 

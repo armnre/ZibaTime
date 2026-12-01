@@ -58,7 +58,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     .filter((price): price is number => typeof price === "number");
 
   return (
-    <div className="bg-cream py-8">
+    <div className="bg-cream py-5 lg:py-8">
       <div className="container-bt">
         <header className="mb-5">
           <h1 className="text-xl font-bold text-ink sm:text-2xl">جست‌وجوی سالن‌های زیبایی</h1>
