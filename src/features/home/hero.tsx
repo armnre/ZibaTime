@@ -31,13 +31,13 @@ export function Hero({
           sizes="100vw"
           className="object-cover object-[70%_center] lg:object-[40%_center]"
         />
-        <div className="absolute inset-0 bg-gradient-to-l from-white/10 via-[#fdf0f5]/80 to-[#fff7fa]/95 lg:from-transparent lg:via-[#fdf0f5]/70 lg:to-[#fff7fa]/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#fff7fa]/85 to-[#fff7fa] sm:bg-gradient-to-l sm:from-white/10 sm:via-[#fdf0f5]/80 sm:to-[#fff7fa]/95 lg:from-transparent lg:via-[#fdf0f5]/70 lg:to-[#fff7fa]/95" />
       </div>
 
       <div className="container-bt">
-        <div className="grid min-h-[540px] items-center gap-6 py-12 lg:min-h-[600px] lg:grid-cols-12">
+        <div className="grid items-center gap-6 pb-10 pt-40 sm:min-h-[540px] sm:py-14 lg:min-h-[600px] lg:grid-cols-12">
           <div className="lg:col-span-6 lg:col-start-7">
-            <h1 className="text-balance-fa text-3xl leading-[1.5] font-bold text-ink sm:text-4xl lg:text-[42px] lg:leading-[1.45]">
+            <h1 className="text-balance-fa text-[28px] leading-[1.5] font-extrabold text-ink sm:text-4xl lg:text-[42px] lg:leading-[1.45]">
               زیبایی،
               <br />
               همین حالا نوبت بگیر
@@ -56,10 +56,10 @@ export function Hero({
               />
             </div>
 
-            <ul className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13px] text-ink">
+            <ul className="mt-6 grid grid-cols-3 gap-2 text-[11.5px] text-ink sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3 sm:text-[13px]">
               {FEATURES.map((feature, index) => (
-                <li key={feature.label} className="flex items-center gap-4">
-                  <span className="flex items-center gap-2">
+                <li key={feature.label} className="flex items-center justify-center gap-4 rounded-2xl bg-white/80 px-2 py-2.5 backdrop-blur sm:justify-start sm:bg-transparent sm:p-0">
+                  <span className="flex flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2">
                     <feature.icon className="size-4 text-primary" aria-hidden />
                     {feature.label}
                   </span>

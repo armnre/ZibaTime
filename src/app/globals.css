@@ -91,6 +91,26 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(5rem + env(safe-area-inset-top));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
@@ -98,6 +118,54 @@ body {
   color: var(--bt-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01";
+}
+
+::selection {
+  background: var(--color-secondary);
+  color: var(--color-ink);
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* iOS zooms into inputs under 16px — keep form controls at 16px on phones */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Space for the fixed bottom tab bar on phones/tablets */
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Installed PWA: feel like a native app */
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable="true"],
+  p,
+  .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .pwa-hide {
+    display: none !important;
+  }
 }
 
 :focus-visible {
@@ -115,6 +183,20 @@ body {
   max-width: 1240px;
   margin-inline: auto;
   padding-inline: 1rem;
+  @media (min-width: 640px) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility bottom-above-tabbar {
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  @media (min-width: 1024px) {
+    bottom: 1.25rem;
+  }
 }
 
 @utility no-scrollbar {

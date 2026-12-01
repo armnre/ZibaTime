@@ -16,7 +16,7 @@ const QUICK_LINKS = [
   { label: "خدمات", href: "/#categories" },
   { label: "سالن‌ها", href: "/#popular-salons" },
   { label: "استوری‌ها", href: "/#stories" },
-  { label: "سیستم طراحی", href: "/design-system" },
+  { label: "جست‌وجوی سالن", href: "/search" },
 ];
 
 const POLICY_LINKS = [
@@ -47,7 +47,7 @@ export function Footer() {
 
         <div className="order-2">
           <h3 className="mb-3 text-sm font-bold">قوانین و مقررات</h3>
-          <ul className="space-y-2 text-xs text-white/70">
+          <ul className="space-y-2.5 text-[13px] text-white/70">
             {POLICY_LINKS.map((link) => (
               <li key={link.label}>
                 <Link href={link.href} className="transition-colors hover:text-secondary">
@@ -60,7 +60,7 @@ export function Footer() {
 
         <div className="order-3">
           <h3 className="mb-3 text-sm font-bold">دسترسی سریع</h3>
-          <ul className="space-y-2 text-xs text-white/70">
+          <ul className="space-y-2.5 text-[13px] text-white/70">
             {QUICK_LINKS.map((link) => (
               <li key={link.label}>
                 <Link href={link.href} className="transition-colors hover:text-secondary">
@@ -87,7 +87,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label={social.label}
-                className="flex size-9 items-center justify-center rounded-xl border border-white/15 text-white/80 transition-colors hover:border-secondary hover:text-secondary"
+                className="flex size-10 items-center justify-center rounded-xl border border-white/15 text-white/80 transition-colors hover:border-secondary hover:text-secondary"
               >
                 <social.icon className="size-4" aria-hidden />
               </a>

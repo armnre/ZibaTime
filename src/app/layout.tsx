@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { Suspense } from "react";
+import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { Toaster } from "@/components/ui/toast";
 import { SessionProvider } from "@/features/auth/session-provider";
 import { PwaInstallBubble, ServiceWorkerRegistrar } from "@/features/pwa/install";
@@ -38,6 +40,7 @@ export const metadata: Metadata = {
     capable: true,
     title: "زیبا تایم",
     statusBarStyle: "default",
+    startupImage: [{ url: "/icons/apple-splash.png" }],
   },
   icons: {
     icon: [
@@ -52,7 +55,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#D63384",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FFF7FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#2B1D25" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -62,7 +68,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="flex min-h-screen flex-col bg-white text-ink antialiased">
+      <body className="flex min-h-dvh flex-col bg-white text-ink antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:right-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
@@ -75,6 +81,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Footer />
+        <Suspense fallback={null}>
+          <MobileTabBar />
+        </Suspense>
         <Toaster />
         <PwaInstallBubble />
         <ServiceWorkerRegistrar />

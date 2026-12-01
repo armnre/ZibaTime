@@ -7,7 +7,7 @@
  *  - API mutations & auth/payments        : never cached
  */
 
-const VERSION = "bt-v3";
+const VERSION = "bt-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const API_CACHE = `${VERSION}-api`;
@@ -80,7 +80,7 @@ self.addEventListener("fetch", (event) => {
           cached ??
           fetch(request).then((response) => {
             const copy = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+            if (response.ok) caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
             return response;
           }),
       ),
@@ -102,13 +102,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 3) navigations → network-first, offline page as last resort
+  // 3) navigations → network-first, offline page as last resort.
+  //    Personal pages are never stored, so a shared phone never shows someone else's data.
+  const PRIVATE_PAGES = ["/account", "/business", "/admin", "/auth", "/booking"];
+  if (request.mode === "navigate" && PRIVATE_PAGES.some((prefix) => url.pathname.startsWith(prefix))) {
+    event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE_URL)) ?? Response.error()));
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(PAGES_CACHE).then((cache) => cache.put(request, copy));
+          if (response.ok) caches.open(PAGES_CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
         .catch(async () => {

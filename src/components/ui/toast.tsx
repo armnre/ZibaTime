@@ -56,7 +56,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.96 }}
       transition={{ duration: 0.22 }}
-      className="pointer-events-auto flex w-[320px] items-start gap-3 rounded-2xl border border-line bg-white p-3 shadow-[0_18px_40px_-24px_rgba(214,51,132,0.6)]"
+      className="pointer-events-auto flex w-[min(360px,calc(100vw-2rem))] items-start gap-3 rounded-2xl border border-line bg-white p-3 shadow-[0_18px_40px_-24px_rgba(214,51,132,0.6)]"
       role="status"
     >
       <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", className)}>
@@ -83,7 +83,7 @@ function ToastCard({ item }: { item: ToastItem }) {
 export function Toaster() {
   const toasts = useToastStore((state) => state.toasts);
   return (
-    <div className="pointer-events-none fixed bottom-5 left-5 z-[120] flex flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-above-tabbar inset-x-0 z-[120] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:left-5 sm:items-start sm:px-0">
       <AnimatePresence initial={false}>
         {toasts.map((item) => (
           <ToastCard key={item.id} item={item} />

@@ -227,6 +227,16 @@ export default async function SalonPage({ params, searchParams }: PageProps) {
           </aside>
         </div>
       </div>
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[70] border-t border-line/80 bg-white/90 px-4 py-2.5 backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[13px] font-bold text-ink">{salon.name}</p>
+            <p className="truncate text-[11px] text-muted">انتخاب خدمت، متخصص و زمان در چند ثانیه</p>
+          </div>
+          <BookButton label="رزرو نوبت" className="h-11 shrink-0 px-6 shadow-[0_10px_24px_-14px_rgba(214,51,132,0.9)]" />
+        </div>
+      </div>
+      <div className="h-16 lg:hidden" aria-hidden />
     </>
   );
 }

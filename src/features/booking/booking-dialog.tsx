@@ -323,7 +323,7 @@ export function BookingDialog({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 30, opacity: 0 }}
           transition={{ duration: 0.24 }}
-          className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl"
+          className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[28px] bg-white pb-[env(safe-area-inset-bottom)] sm:rounded-3xl sm:pb-0"
         >
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>

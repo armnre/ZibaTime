@@ -117,7 +117,7 @@ export function PwaInstallCard() {
           <motion.div
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="w-full max-w-md rounded-t-3xl bg-white p-6 sm:rounded-3xl"
+            className="w-full max-w-md rounded-t-[28px] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-3xl sm:pb-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -199,10 +199,12 @@ export function PwaInstallBubble() {
     <motion.div
       initial={{ y: 30, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      className="fixed bottom-4 right-4 z-[90] flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-[0_18px_40px_-24px_rgba(214,51,132,0.6)]"
+      className="fixed bottom-above-tabbar inset-x-3 z-[85] flex items-center gap-3 rounded-3xl border border-line bg-white/95 p-3 shadow-[0_24px_50px_-24px_rgba(214,51,132,0.6)] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:w-96"
     >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/icons/icon-192.png" alt="" className="size-11 shrink-0 rounded-2xl shadow-sm" />
       <div className="flex-1">
-        <p className="text-[12px] font-medium text-ink">زیبا تایم را نصب کن</p>
+        <p className="text-[13px] font-bold text-ink">زیبا تایم را نصب کن</p>
         <p className="text-[11px] text-muted">دسترسی سریع، مثل یک اپ واقعی</p>
       </div>
       <button
@@ -211,7 +213,7 @@ export function PwaInstallBubble() {
           await promptEvent.prompt();
           setPromptEvent(null);
         }}
-        className="h-9 rounded-full bg-primary px-4 text-[12px] text-white transition-colors hover:bg-primary-hover"
+        className="h-10 rounded-full bg-primary px-5 text-[12.5px] font-medium text-white transition-colors hover:bg-primary-hover"
       >
         نصب
       </button>

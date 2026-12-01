@@ -9,7 +9,7 @@ const pub = path.join(root, "public");
 const cache = process.argv[2];
 const exists = (p) => access(p).then(() => true, () => false);
 
-if (cache && (await exists(path.join(cache, "images/hero.jpg")))) {
+if (cache && (await exists(path.join(cache, "icons/.assets-v2")))) {
   for (const d of ["images", "icons", "fonts"]) await cp(path.join(cache, d), path.join(pub, d), { recursive: true });
   console.log("assets restored from cache"); process.exit(0);
 }
@@ -51,15 +51,30 @@ for (const [to, from] of [[4, 1], [5, 2], [6, 3]])
   await sharp(buf[`staff/staff-${from}`]).flop().modulate({ saturation: 0.85 }).jpeg({ quality: 82 }).toFile(img(`staff/staff-${to}`));
 
 const logo = await sharp(await readFile(path.join(root, "Logo.png"))).trim().png().toBuffer();
+// Branded app icons: soft blush gradient tile + lotus, generous safe zone for maskable.
+const tile = (size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF"/><stop offset="55%" stop-color="#FFF1F6"/><stop offset="100%" stop-color="#FBD3E2"/>
+    </radialGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#g)"/>
+</svg>`);
 const icon = async (size, pad, name) => {
   const inner = Math.round(size * (1 - 2 * pad));
   const l = await sharp(logo).resize(inner, inner, { fit: "inside" }).toBuffer();
-  await sharp({ create: { width: size, height: size, channels: 3, background: "#ffffff" } })
-    .composite([{ input: l, gravity: "center" }]).png().toFile(path.join(pub, "icons", name));
+  await sharp(tile(size)).composite([{ input: l, gravity: "center" }]).png().toFile(path.join(pub, "icons", name));
 };
-for (const s of [192, 256, 384, 512]) await icon(s, 0.1, `icon-${s}.png`);
-for (const s of [192, 512]) await icon(s, 0.22, `maskable-${s}.png`);
-await icon(180, 0.1, "apple-touch-icon.png");
+for (const s of [192, 256, 384, 512]) await icon(s, 0.12, `icon-${s}.png`);
+for (const s of [192, 512]) await icon(s, 0.24, `maskable-${s}.png`);
+await icon(180, 0.14, "apple-touch-icon.png");
+await icon(32, 0.06, "favicon-32.png");
+// iOS splash: centred lotus on brand gradient
+{
+  const w = 1290, h = 2796, l = await sharp(logo).resize(420, 420, { fit: "inside" }).toBuffer();
+  const bg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF7FA"/><stop offset="100%" stop-color="#FDE4EC"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="${h / 2 + 330}" font-family="Tahoma, sans-serif" font-size="78" font-weight="700" fill="#984D6E" text-anchor="middle">زیبا تایم</text></svg>`);
+  await sharp(bg).composite([{ input: l, top: Math.round(h / 2 - 300), left: Math.round(w / 2 - 210) }]).png().toFile(path.join(pub, "icons", "apple-splash.png"));
+}
 await sharp(buf.hero).resize(1280, 720, { fit: "cover" }).png().toFile(path.join(pub, "icons/screenshot-wide.png"));
 await sharp(buf.hero).resize(750, 1334, { fit: "cover" }).png().toFile(path.join(pub, "icons/screenshot-tall.png"));
 
@@ -68,5 +83,6 @@ for (const w of ["Light", "Regular", "Medium", "Bold"]) {
   if (!res.ok) throw new Error(`font ${w}: ${res.status}`);
   await writeFile(path.join(pub, "fonts", `Vazirmatn-${w}.woff2`), Buffer.from(await res.arrayBuffer()));
 }
+await writeFile(path.join(pub, "icons", ".assets-v2"), "ok");
 if (cache) for (const d of ["images", "icons", "fonts"]) await cp(path.join(pub, d), path.join(cache, d), { recursive: true });
 console.log("assets generated");
